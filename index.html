@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloudflare D1 অ্যাপ</title>
+    <style>
+        body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; max-width: 600px; margin: 2rem auto; padding: 1rem; }
+        input, button { padding: 0.7rem; border-radius: 6px; border: none; font-size: 1rem; }
+        input { width: 70%; background: #1e293b; color: white; border: 1px solid #334155; }
+        button { width: 26%; background: #38bdf8; color: #0f172a; font-weight: bold; cursor: pointer; }
+        ul { list-style: none; padding: 0; margin-top: 1.5rem; }
+        li { background: #1e293b; padding: 0.8rem; margin-bottom: 0.5rem; border-radius: 6px; border-left: 4px solid #38bdf8; }
+    </style>
+</head>
+<body>
+    <h2>Cloudflare D1 ডাটাবেস টেস্ট</h2>
+    <div style="display: flex; justify-content: space-between;">
+        <input type="text" id="noteInput" placeholder="কিছু লিখুন..." />
+        <button onclick="saveNote()">সেভ করুন</button>
+    </div>
+    <ul id="notesList"></ul>
+
+    <script>
+        async function loadNotes() {
+            const res = await fetch('/api/notes');
+            const data = await res.json();
+            const list = document.getElementById('notesList');
+            list.innerHTML = data.map(item => `<li>${item.content}</li>`).join('');
+        }
+
+        async function saveNote() {
+            const input = document.getElementById('noteInput');
+            if (!input.value.trim()) return;
+
+            await fetch('/api/notes', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ content: input.value })
+            });
+            input.value = '';
+            loadNotes();
+        }
+
+        loadNotes();
+    </script>
+</body>
+</html>
